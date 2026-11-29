@@ -97,7 +97,8 @@ button:not(.sr-btn--component):not(.sr-modal__close):not(.sr-chip__remove):not(.
   background-repeat: no-repeat !important;
   background-position: left center !important;
   background-size: 0 100% !important;
-  color: var(--btn-color, var(--color-primary)) !important;
+  /* No !important here: filled primary/danger buttons need their white text to win. */
+  color: var(--btn-color, var(--color-primary));
   font-family: var(--font-sans) !important;
   font-size: 15px !important;
   font-weight: 500 !important;
