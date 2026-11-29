@@ -32,7 +32,9 @@
 
   <section class="form-side">
     <div class="form-wrap">
-      <p class="brand">SmartRecruit AI</p>
+      <a class="brand" routerLink="/connexion" aria-label="SmartRecruit AI, accueil">
+        <img src="assets/logo-colored.svg.svg" alt="SmartRecruit AI">
+      </a>
 
       @if (demandeEnvoyee()) {
         <!-- Recruiter request sent: no account yet -->
@@ -42,7 +44,7 @@
           <p class="hint">
             Si votre demande est refusée, le motif s'affichera lorsque vous essaierez de vous connecter.
           </p>
-          <a class="submit link-btn" routerLink="/connexion">Aller à la connexion</a>
+          <a class="submit link-btn sr-btn sr-btn--primary" routerLink="/connexion">Aller à la connexion</a>
         </div>
       } @else {
         <h1>
@@ -77,7 +79,7 @@
           }
 
           <div class="field">
-            <label for="email">Email</label>
+            <label for="email">E-mail</label>
             <input id="email" type="email" formControlName="email" autocomplete="email">
             @if (showError('email')) { <p class="err">Entrez une adresse email valide.</p> }
           </div>

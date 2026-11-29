@@ -2,19 +2,19 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, takeWhile, timer } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { CvService } from '../../core/cv.service';
 import { ProfilService } from '../../core/profil.service';
 import { AnalyseInfo, Competence, CvInfo, Experience, Formation, Profil } from '../../core/models';
+import { SrModalComponent } from '../../shared/ui/modal/modal.component';
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 Mo
 
 @Component({
   selector: 'app-cv-page',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, SrModalComponent],
   templateUrl: './cv-page.html',
   styleUrl: './cv-page.css',
 })

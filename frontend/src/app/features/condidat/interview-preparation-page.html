@@ -1,13 +1,3 @@
-<header class="bar">
-  <a class="brand" routerLink="/tableau-de-bord">SmartRecruit AI</a>
-  <nav class="navigation" aria-label="Navigation candidat">
-    <a routerLink="/mon-cv">Mon CV</a>
-    <a routerLink="/offres">Toutes les offres</a>
-    <span>{{ auth.user()?.nom }}</span>
-    <button type="button" (click)="auth.logout()">Se déconnecter</button>
-  </nav>
-</header>
-
 <main class="content">
   <section class="intro">
     <p class="eyebrow">Entraînez-vous à votre rythme</p>
@@ -116,13 +106,13 @@
       <p>Choisissez une offre pour cibler le poste, ou laissez ce champ vide pour un entretien général personnalisé à partir de votre profil.</p>
       <p>Les questions sont générées par Gemini à chaque session. Aucune question pré-écrite n’est utilisée.
         Vous devez avoir au moins une compétence validée dans votre profil.</p>
-      <label for="offer">Offre d’emploi (facultatif)</label>
-      <select id="offer" [ngModel]="selectedOfferId()" (ngModelChange)="selectedOfferId.set($event)">
-        <option value="">Entretien général</option>
-        @for (offer of offers(); track offer.id) {
-          <option [value]="offer.id">{{ offer.titre }} · {{ offer.entrepriseNom }}</option>
-        }
-      </select>
+      <sr-select
+        id="offer"
+        label="Offre d’emploi (facultatif)"
+        [options]="offerOptions()"
+        [value]="selectedOfferId()"
+        (valueChange)="selectedOfferId.set($event)"
+      ></sr-select>
       <button class="primary-action" type="button" (click)="start()" [disabled]="loading()">
         {{ loading() ? 'Génération des questions…' : 'Démarrer un entretien' }}
       </button>

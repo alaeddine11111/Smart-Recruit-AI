@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 450 3460 850" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1.106764,0,0,1,589.021843,-143.26932)">
+        <path d="M1310.647,1229.965L1326.712,1248.66L1310.647,1267.06L1294.583,1248.512L1310.647,1229.965Z" style="fill:rgb(0,50,0);"/>
+    </g>
+    <g transform="matrix(1.106764,0,0,1,-118.541012,-143.26932)">
+        <path d="M1310.647,1229.965L1326.712,1248.66L1310.647,1267.06L1294.583,1248.512L1310.647,1229.965Z" style="fill:rgb(0,50,0);"/>
+    </g>
+    <g id="slogan" transform="matrix(1,0,0,1,30.830214,-131.141172)">
+        <g transform="matrix(0.537946,0,0,0.493791,390.574701,752.475745)">
+            <g transform="matrix(274.903578,0,0,274.903578,1454.679099,1072.967744)">
+            </g>
+            <text x="858.783px" y="1072.968px" style="font-family:'Inter18pt-Light', 'Inter 18pt';font-weight:300;font-size:274.904px;fill:rgb(0,50,0);">F<tspan x="1035.848px 1115.195px 1291.858px " y="1072.968px 1072.968px 1072.968px ">ind</tspan></text>
+        </g>
+        <g transform="matrix(0.537946,0,0,0.493791,1665.65761,752.475745)">
+            <g transform="matrix(274.903578,0,0,274.903578,1580.050164,1072.967744)">
+            </g>
+            <text x="858.783px" y="1072.968px" style="font-family:'Inter18pt-Light', 'Inter 18pt';font-weight:300;font-size:274.904px;fill:rgb(0,50,0);">G<tspan x="1079.071px 1187.947px 1360.449px " y="1072.968px 1072.968px 1072.968px ">row</tspan></text>
+        </g>
+        <g transform="matrix(0.537946,0,0,0.493791,966.169287,752.475745)">
+            <g transform="matrix(274.903578,0,0,274.903578,1711.880389,1072.967744)">
+            </g>
+            <text x="858.783px" y="1072.968px" style="font-family:'Inter18pt-Light', 'Inter 18pt';font-weight:300;font-size:274.904px;fill:rgb(0,50,0);">M<tspan x="1121.085px 1287.546px 1384.208px 1553.086px " y="1072.968px 1072.968px 1072.968px 1072.968px ">atch</tspan></text>
+        </g>
+    </g>
+    <g transform="matrix(1.13897,0,0,1.13897,-100.935835,-279.578102)">
+        <text x="858.783px" y="1072.968px" style="font-family:'Inter18pt-SemiBold', 'Inter 18pt';font-weight:600;font-size:274.904px;fill:rgb(27,71,39);">Smar<tspan x="1549.8px " y="1072.968px ">t</tspan> R<tspan x="1889px " y="1072.968px ">e</tspan>crui<tspan x="2550.218px " y="1072.968px ">t</tspan></text>
+        <g transform="matrix(274.903578,0,0,274.903578,2987.137683,1072.967744)">
+        </g>
+        <text x="2714.784px" y="1072.968px" style="font-family:'Inter18pt-SemiBold', 'Inter 18pt';font-weight:600;font-size:274.904px;fill:rgb(177,95,15);">AI</text>
+    </g>
+    <g id="LOGO" transform="matrix(1,0,0,1,30.830214,-131.141172)">
+        <path d="M449.206,911.577L343.674,1004.618C214.136,1032.436 198.369,1150.555 208.214,1245.822C67.109,1114.894 194.395,840.895 449.206,911.577Z" style="fill:rgb(27,71,39);"/>
+        <g transform="matrix(-0.26709,-0.963672,-0.963672,0.26709,1615.401971,1195.081453)">
+            <path d="M466.384,941.223L424.35,1023.227C333.442,1015.874 230.936,1111.674 202.958,1237.186C172.261,1163.57 202.774,1069.858 238.731,1018.994C285.753,952.479 395.558,906.79 466.384,941.223Z" style="fill:rgb(27,71,39);"/>
+        </g>
+        <g transform="matrix(1.309807,0,0,1.250521,-336.004452,-159.895253)">
+            <path d="M916.496,615.418C920.195,648.55 936.82,669.023 967.58,671.177L967.58,678.771C935.671,682.633 918.597,701.6 916.501,731.745L908.446,731.749C906.085,702.873 887.145,684.336 856.792,678.77L856.793,671.18C884.382,666.985 904.686,653.419 908.418,615.418L916.496,615.418Z" style="fill:rgb(177,95,15);"/>
+        </g>
+        <g transform="matrix(1.137121,0,0,1.100663,-101.901233,-82.000357)">
+            <ellipse cx="477.049" cy="804.867" rx="68.188" ry="65.565" style="fill:rgb(27,71,39);"/>
+        </g>
+        <path d="M311.217,1332.286L247.418,1292.636C218.534,1117.571 385.835,933.451 803.828,737.761C521.422,1034.715 297.443,1149.161 311.217,1332.286Z" style="fill:rgb(177,95,15);"/>
+    </g>
+</svg>

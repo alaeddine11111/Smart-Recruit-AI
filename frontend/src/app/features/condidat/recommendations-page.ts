@@ -9,10 +9,12 @@ import { OffreService } from '../../core/offre.service';
 import { ProfilService } from '../../core/profil.service';
 import { OffreEmploi, PageResponse } from '../../core/offers.models';
 import { Competence, OffreMatching, Profil, ResultatMatching } from '../../core/models';
+import { OffersHubComponent } from '../offres/offers-hub.component';
+import { SrMatchScoreComponent } from '../../shared/ui/match-score/match-score.component';
 
 @Component({
   selector: 'app-recommendations-page',
-  imports: [RouterLink],
+  imports: [RouterLink, OffersHubComponent, SrMatchScoreComponent],
   templateUrl: './recommendations-page.html',
   styleUrl: './recommendations-page.css',
 })

@@ -1,13 +1,3 @@
-<header class="bar">
-  <strong class="brand">SmartRecruit AI</strong>
-  <div class="who">
-    <a routerLink="/recommandations">Mes recommandations</a>
-    <span>{{ auth.user()?.nom }}</span>
-    <a class="dashboard-link" routerLink="/tableau-de-bord">Mon tableau de bord</a>
-    <button type="button" (click)="auth.logout()">Se déconnecter</button>
-  </div>
-</header>
-
 <main class="layout">
   <section class="intro">
     <h1>Déposez votre CV</h1>
@@ -30,10 +20,18 @@
          (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
       <div class="sheet" [class.scanning]="uploading()">
         @if (file(); as f) {
+          <svg class="upload-icon upload-icon--ready" aria-hidden="true" viewBox="0 0 48 48" fill="none">
+            <path d="M14 6h14l9 9v27H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" stroke="currentColor" stroke-width="2"></path>
+            <path d="M28 6v10h9M17 29l5 5 10-11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
           <p class="sheet-label">Prêt à déposer</p>
           <p class="sheet-file"><mark>{{ f.name }}</mark></p>
           <p class="sheet-meta">{{ size(f.size) }}</p>
         } @else {
+          <svg class="upload-icon" aria-hidden="true" viewBox="0 0 48 48" fill="none">
+            <path d="M14 6h14l9 9v27H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" stroke="currentColor" stroke-width="2"></path>
+            <path d="M28 6v10h9M24 33V21m-5 5 5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
           <p class="sheet-label">Glissez votre CV ici</p>
           <p class="sheet-meta">PDF, 5 Mo maximum</p>
         }
@@ -47,6 +45,17 @@
       </div>
       <p class="hint">Envoi en cours, {{ progress() }} %</p>
     }
+    @if (analyse(); as analysis) {
+      @if (analysis.statut === 'EN_COURS') {
+        <div class="analysis-state" role="status">
+          <span class="analysis-spinner" aria-hidden="true"></span>
+          <span>Analyse du CV en cours…</span>
+        </div>
+      }
+      @if (analysis.statut === 'TERMINEE') {
+        <div class="analysis-state analysis-state--done" role="status">Analyse terminée : vérifiez les compétences détectées ci-dessous.</div>
+      }
+    }
 
     @if (error()) {
       <p class="err banner" role="alert">{{ error() }}</p>
@@ -54,15 +63,19 @@
 
     <div class="actions">
       @if (file()) {
-        <button class="submit" type="button" (click)="upload()" [disabled]="uploading()">
-          {{ uploading() ? 'Envoi en cours…' : 'Déposer ce CV' }}
+        <button class="submit sr-btn sr-btn--primary" type="button" (click)="upload()" [disabled]="uploading()">
+          {{ uploading() ? 'Envoi en cours…' : (analyse()?.statut === 'ECHEC' ? 'Relancer l’analyse' : 'Déposer ce CV') }}
         </button>
         @if (!uploading()) {
-          <button class="ghost" type="button" (click)="clear()">Retirer</button>
+          <button class="ghost sr-btn sr-btn--outline" type="button" (click)="clear()">Retirer</button>
         }
       } @else {
         <input id="cv-input" class="visually-hidden" type="file" accept="application/pdf" (change)="onPick($event)">
-        <label for="cv-input" class="pick">{{ current() ? 'Remplacer mon CV' : 'Choisir un fichier' }}</label>
+        @if (analyse()?.statut !== 'ECHEC') {
+          <label for="cv-input" class="pick sr-btn sr-btn--primary">
+            {{ current() ? 'Remplacer mon CV' : 'Nouveau CV' }}
+          </label>
+        }
       }
     </div>
   </section>
@@ -190,8 +203,10 @@
         </div>
 
         @if (experienceFormOpen()) {
-          <form class="editor-form" (ngSubmit)="saveExperience()">
-            <h4>{{ editingExperienceIndex() === null ? 'Ajouter une expérience' : 'Modifier l’expérience' }}</h4>
+          <sr-modal [open]="experienceFormOpen()"
+                    [title]="editingExperienceIndex() === null ? 'Ajouter une expérience' : 'Modifier l’expérience'"
+                    (closed)="cancelExperience()">
+          <form id="experience-editor-form" sr-modal-content class="editor-form" (ngSubmit)="saveExperience()">
             <div class="form-grid">
               <label>
                 Poste
@@ -214,13 +229,14 @@
                 <textarea name="experienceDescription" [(ngModel)]="experienceDraft.description" rows="3" maxlength="2000"></textarea>
               </label>
             </div>
-            <div class="record-actions">
-              <button class="submit" type="submit" [disabled]="profileSaving()">
-                {{ profileSaving() ? 'Enregistrement…' : 'Enregistrer' }}
-              </button>
-              <button class="ghost" type="button" (click)="cancelExperience()" [disabled]="profileSaving()">Annuler</button>
-            </div>
           </form>
+          <div sr-modal-footer class="record-actions">
+            <button class="ghost" type="button" (click)="cancelExperience()" [disabled]="profileSaving()">Annuler</button>
+            <button class="submit" type="submit" form="experience-editor-form" [disabled]="profileSaving()">
+              {{ profileSaving() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+          </div>
+          </sr-modal>
         }
       </section>
 
@@ -252,8 +268,10 @@
         </div>
 
         @if (formationFormOpen()) {
-          <form class="editor-form" (ngSubmit)="saveFormation()">
-            <h4>{{ editingFormationIndex() === null ? 'Ajouter une formation' : 'Modifier la formation' }}</h4>
+          <sr-modal [open]="formationFormOpen()"
+                    [title]="editingFormationIndex() === null ? 'Ajouter une formation' : 'Modifier la formation'"
+                    (closed)="cancelFormation()">
+          <form id="formation-editor-form" sr-modal-content class="editor-form" (ngSubmit)="saveFormation()">
             <div class="form-grid">
               <label>
                 Diplôme ou formation
@@ -272,13 +290,14 @@
                 <input name="formationDateFin" [(ngModel)]="formationDraft.dateFin" placeholder="AAAA-MM ou Présent">
               </label>
             </div>
-            <div class="record-actions">
-              <button class="submit" type="submit" [disabled]="profileSaving()">
-                {{ profileSaving() ? 'Enregistrement…' : 'Enregistrer' }}
-              </button>
-              <button class="ghost" type="button" (click)="cancelFormation()" [disabled]="profileSaving()">Annuler</button>
-            </div>
           </form>
+          <div sr-modal-footer class="record-actions">
+            <button class="ghost" type="button" (click)="cancelFormation()" [disabled]="profileSaving()">Annuler</button>
+            <button class="submit" type="submit" form="formation-editor-form" [disabled]="profileSaving()">
+              {{ profileSaving() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+          </div>
+          </sr-modal>
         }
       </section>
     }
@@ -293,6 +312,13 @@
 
       @if (a.statut === 'ECHEC') {
         <p class="err banner" role="alert">{{ a.messageErreur }}</p>
+        <p class="hint">Pour recommencer l’analyse depuis le début, sélectionnez à nouveau votre fichier PDF.</p>
+        @if (!file()) {
+          <input id="cv-retry-input" class="visually-hidden" type="file" accept="application/pdf" (change)="onPick($event)">
+          <label for="cv-retry-input" class="pick sr-btn sr-btn--primary">
+            Relancer l’analyse depuis le début
+          </label>
+        }
       }
     </section>
   }

@@ -1,14 +1,5 @@
-<header class="bar">
-  <a class="brand" routerLink="/mon-cv">SmartRecruit AI</a>
-  <nav class="navigation" aria-label="Navigation candidat">
-    <a routerLink="/mon-cv">Mon CV</a>
-    <a routerLink="/offres">Toutes les offres</a>
-    <span>{{ auth.user()?.nom }}</span>
-    <button type="button" (click)="auth.logout()">Se déconnecter</button>
-  </nav>
-</header>
-
 <main class="content">
+  <app-offers-hub></app-offers-hub>
   <section class="intro">
     <p class="eyebrow">Votre prochaine opportunité</p>
     <h1>Offres recommandées</h1>
@@ -51,7 +42,7 @@
       <h2>Les recommandations ne sont pas disponibles</h2>
       <p>{{ errorMessage }}</p>
       @if (errorMessage.startsWith('Validez') || errorMessage.includes('Mon CV')) {
-        <a class="secondary-action" routerLink="/mon-cv">Revoir mon CV</a>
+        <a class="secondary-action sr-btn sr-btn--outline" routerLink="/mon-cv">Revoir mon CV</a>
       }
       <button class="retry" type="button" (click)="loadRecommendations()">Réessayer</button>
     </section>
@@ -77,17 +68,9 @@
                   </p>
                 }
               </div>
-              <div class="score" [attr.aria-label]="'Correspondance : ' + result.score + ' pour cent'">
-                <strong>{{ result.score }}%</strong>
-                <span>match</span>
-              </div>
+              <sr-match-score [score]="result.score" [size]="80"></sr-match-score>
             </div>
 
-            <div class="score-track" role="progressbar"
-                 [attr.aria-valuenow]="result.score" aria-valuemin="0" aria-valuemax="100"
-                 [attr.aria-label]="'Correspondance pour ' + result.offre.titre">
-              <span [style.width.%]="result.score"></span>
-            </div>
             <p class="explanation">{{ result.explication }}</p>
             @if (result.offre.description) {
               <p class="description">{{ result.offre.description }}</p>

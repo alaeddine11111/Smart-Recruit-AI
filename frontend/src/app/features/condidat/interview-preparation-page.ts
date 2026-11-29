@@ -1,8 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import {
   InterviewQuestion,
@@ -11,10 +10,11 @@ import {
 } from '../../core/interview-preparation.service';
 import { OffreService } from '../../core/offre.service';
 import { OffreEmploi } from '../../core/offers.models';
+import { SrSelectComponent, SrSelectOption } from '../../shared/ui/select/select.component';
 
 @Component({
   selector: 'app-interview-preparation-page',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, SrSelectComponent],
   templateUrl: './interview-preparation-page.html',
   styleUrl: './interview-preparation-page.css',
 })
@@ -25,6 +25,13 @@ export class InterviewPreparationPage {
 
   readonly sessions = signal<PreparationSession[]>([]);
   readonly offers = signal<OffreEmploi[]>([]);
+  readonly offerOptions = computed<SrSelectOption[]>(() => [
+    { label: 'Entretien général', value: '' },
+    ...this.offers().map(offer => ({
+      label: `${offer.titre} · ${offer.entrepriseNom}`,
+      value: offer.id,
+    })),
+  ]);
   readonly currentSession = signal<PreparationSession | null>(null);
   readonly lastEvaluatedQuestion = signal<InterviewQuestion | null>(null);
   readonly questionIndex = signal(0);

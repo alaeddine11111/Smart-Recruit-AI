@@ -1,152 +1,476 @@
-<header class="bar">
-  <strong class="brand">SmartRecruit AI</strong>
-  <div class="who">
-    <span>{{ user()?.nom }}</span>
-    <button type="button" (click)="auth.logout()">Se déconnecter</button>
-  </div>
-</header>
-
-<main class="content">
-  <h1>Bonjour, {{ user()?.nom }}</h1>
+<main class="content" [class.content--candidate]="user()?.role === 'CANDIDAT'">
+  @if (user()?.role !== 'CANDIDAT') {
+    <sr-page-header
+      title="Bonjour,"
+      [highlightedPart]="user()?.nom ?? ''"
+      [subtitle]="user()?.role === 'RECRUTEUR' ? 'Gérez votre entreprise, vos offres et vos candidatures.' : 'Vue d’ensemble des utilisateurs et des demandes de la plateforme.'"
+    >
+      <div sr-page-actions class="role-header-actions">
+        @if (user()?.role === 'RECRUTEUR') {
+          <a class="role-header-button sr-btn sr-btn--primary" routerLink="/recruteur/offres/new">Publier une offre</a>
+          <a class="role-header-button sr-btn sr-btn--outline" routerLink="/recruteur/entreprise">Gérer l’entreprise</a>
+        } @else if (user()?.role === 'ADMIN') {
+          <a class="role-header-button sr-btn sr-btn--primary" routerLink="/admin/demandes">Demandes recruteur</a>
+        }
+      </div>
+    </sr-page-header>
+  }
 
   @switch (user()?.role) {
     @case ('CANDIDAT') {
-      @if (candidateLoading()) {
-        <p class="status" role="status">Chargement de votre profil…</p>
-      } @else if (candidateError()) {
-        <p class="err status" role="alert">{{ candidateError() }}</p>
-      } @else if (candidateProfile(); as profile) {
-        <div class="candidate-heading">
-          <p>Voici les informations enregistrées dans votre profil.</p>
-          <nav class="candidate-actions" aria-label="Espace candidat">
-            <a class="edit-link" routerLink="/offres">Consulter les offres d’emploi</a>
-            <a class="edit-link" routerLink="/mes-candidatures">Mes candidatures</a>
-            <a class="edit-link" routerLink="/preparation-entretien">Préparer un entretien</a>
-            <a class="edit-link" routerLink="/mon-cv">Modifier mon profil</a>
-          </nav>
-        </div>
+      <section class="candidate-dashboard" aria-label="Tableau de bord candidat">
+        <sr-page-header
+          title="Bonjour,"
+          [highlightedPart]="user()?.nom ?? ''"
+          subtitle="Voici les informations enregistrées dans votre profil."
+        >
+          <div sr-page-actions class="candidate-header-actions">
+            <a class="header-button header-button--primary sr-btn sr-btn--primary" routerLink="/offres">Consulter les offres</a>
+            <a class="header-button header-button--outline sr-btn sr-btn--outline" routerLink="/mon-cv">Modifier mon profil</a>
+            <label class="dashboard-cv-upload sr-btn sr-btn--primary"
+                   [class.is-disabled]="candidateCvLoading() || candidateCvUploading()" for="dashboard-cv-header">
+              {{ candidateCvUploading() ? 'Envoi en cours…' : candidateCvLoading() ? 'Chargement…' : candidateCv() ? 'Remplacer mon CV' : 'Nouveau CV' }}
+            </label>
+            <input id="dashboard-cv-header" class="visually-hidden" type="file" accept="application/pdf"
+                   [disabled]="candidateCvLoading() || candidateCvUploading()" (change)="onCandidateCvPick($event)">
+          </div>
+        </sr-page-header>
 
-        <section class="profile-card" aria-labelledby="personal-heading">
-          <h2 id="personal-heading">Informations personnelles</h2>
-          <dl class="details">
-            <div><dt>Nom</dt><dd>{{ me()?.nom || user()?.nom || 'Non renseigné' }}</dd></div>
-            <div><dt>Email</dt><dd>{{ me()?.email || user()?.email || 'Non renseigné' }}</dd></div>
-            <div><dt>Téléphone</dt><dd>{{ profile.telephone || 'Non renseigné' }}</dd></div>
-            <div><dt>Localisation</dt><dd>{{ profile.localisation || 'Non renseignée' }}</dd></div>
-          </dl>
-        </section>
+        @if (candidateCvError()) {
+          <p class="candidate-cv-error" role="alert">{{ candidateCvError() }}</p>
+        }
 
-        <section class="profile-card" aria-labelledby="skills-heading">
-          <h2 id="skills-heading">Compétences validées</h2>
-          <div class="skill-list">
-            @for (skill of profile.competencesValidees ?? []; track $index) {
-              <span class="chip">{{ skill.nom }}{{ skill.categorie ? ' · ' + skill.categorie : '' }}</span>
-            } @empty {
-              <p class="empty">Aucune compétence validée. Vous pouvez les choisir dans votre profil.</p>
+        @if (candidateLoading()) {
+          <div class="stats-grid loading-stats" role="status" aria-label="Chargement de votre profil">
+            @for (item of [1, 2, 3, 4]; track item) {
+              <sr-card><sr-skeleton [lines]="2" height="4rem"></sr-skeleton></sr-card>
             }
           </div>
-        </section>
+          <div class="dashboard-main-grid loading-content" aria-hidden="true">
+            <div class="main-column">
+              <sr-card><sr-skeleton [lines]="4" height="10rem"></sr-skeleton></sr-card>
+              <sr-card><sr-skeleton [lines]="3" height="7rem"></sr-skeleton></sr-card>
+              <div class="timeline-grid">
+                <sr-card><sr-skeleton [lines]="4" height="9rem"></sr-skeleton></sr-card>
+                <sr-card><sr-skeleton [lines]="4" height="9rem"></sr-skeleton></sr-card>
+              </div>
+            </div>
+            <aside><sr-card variant="solid"><sr-skeleton [lines]="6" height="18rem"></sr-skeleton></sr-card></aside>
+          </div>
+        } @else if (candidateError()) {
+          <p class="err status" role="alert">{{ candidateError() }}</p>
+        } @else if (candidateProfile(); as profile) {
+          <div class="stats-grid" aria-label="Statistiques de votre profil">
+            <sr-card class="stat-card stat-card--featured">
+              <div class="stat-card__topline">
+                <span class="stat-card__label">Profil complété</span>
+                <a class="stat-card__arrow" routerLink="/mon-cv" aria-label="Compléter mon profil">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
+              <div class="completion-value"><strong>{{ completionCount() }}%</strong></div>
+              <div class="progress-track" role="progressbar" aria-label="Profil complété"
+                   [attr.aria-valuenow]="completionCount()" aria-valuemin="0" aria-valuemax="100">
+                <span [style.width.%]="completionCount()"></span>
+              </div>
+              <a class="completion-hint" routerLink="/mon-cv">Compléter mon profil <span aria-hidden="true">→</span></a>
+            </sr-card>
 
-        <section class="profile-card" aria-labelledby="experience-heading">
-          <h2 id="experience-heading">Expériences professionnelles</h2>
-          <div class="record-list">
-            @for (experience of profile.experiences ?? []; track $index) {
-              <article class="record">
-                <h3>{{ experience.poste || 'Poste non renseigné' }}</h3>
-                <p class="record-meta">
-                  {{ experience.entreprise || 'Entreprise non renseignée' }}
-                  @if (experience.dateDebut || experience.dateFin) {
-                    · {{ experience.dateDebut }} – {{ experience.dateFin }}
+            <sr-card class="stat-card">
+              <div class="stat-card__topline">
+                <span class="stat-card__label">Compétences validées</span>
+                <a class="stat-card__arrow" routerLink="/mon-cv" aria-label="Voir mes compétences">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
+              <strong class="stat-number">{{ skillCount() }}</strong>
+              <span class="stat-caption">Compétences à votre profil</span>
+            </sr-card>
+
+            <sr-card class="stat-card">
+              <div class="stat-card__topline">
+                <span class="stat-card__label">Expériences</span>
+                <a class="stat-card__arrow" routerLink="/mon-cv" aria-label="Voir mes expériences">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
+              <strong class="stat-number">{{ experienceCount() }}</strong>
+              <span class="stat-caption">Expériences professionnelles</span>
+            </sr-card>
+
+            <sr-card class="stat-card">
+              <div class="stat-card__topline">
+                <span class="stat-card__label">Formations</span>
+                <a class="stat-card__arrow" routerLink="/mon-cv" aria-label="Voir mes formations">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
+              <strong class="stat-number">{{ educationCount() }}</strong>
+              <span class="stat-caption">Formations enregistrées</span>
+            </sr-card>
+          </div>
+
+          <div class="dashboard-cv-card">
+            <div class="dashboard-cv-card__copy">
+              <span class="dashboard-cv-card__eyebrow">Mon CV</span>
+              @if (candidateCv(); as cv) {
+                <strong>{{ cv.nomFichier }}</strong>
+                <span>Document déposé</span>
+              } @else {
+                <strong>Ajoutez votre CV</strong>
+                <span>Un PDF suffit pour commencer.</span>
+              }
+              @if (candidateCvUploading()) {
+                <span class="dashboard-cv-card__progress" role="status">Envoi en cours… {{ candidateCvProgress() }} %</span>
+              }
+            </div>
+            <label class="dashboard-cv-upload sr-btn sr-btn--primary sr-btn--sm"
+                   [class.is-disabled]="candidateCvLoading() || candidateCvUploading()" for="dashboard-cv-card">
+              {{ candidateCvUploading() ? 'Envoi en cours…' : candidateCvLoading() ? 'Chargement…' : candidateCv() ? 'Remplacer mon CV' : 'Nouveau CV' }}
+            </label>
+            <input id="dashboard-cv-card" class="visually-hidden" type="file" accept="application/pdf"
+                   [disabled]="candidateCvLoading() || candidateCvUploading()" (change)="onCandidateCvPick($event)">
+          </div>
+
+          <div class="dashboard-main-grid">
+            <div class="main-column">
+              <sr-card class="dashboard-card">
+                <section aria-labelledby="personal-heading">
+                  <div class="card-heading-row">
+                    <h2 class="card-title" id="personal-heading">Informations personnelles</h2>
+                    <a class="text-link" routerLink="/mon-cv">Modifier</a>
+                  </div>
+                  <dl class="personal-details">
+                    <div><dt>Nom</dt><dd>{{ me()?.nom || user()?.nom || 'Non renseigné' }}</dd></div>
+                    <div><dt>E-mail</dt><dd>{{ me()?.email || user()?.email || 'Non renseigné' }}</dd></div>
+                    <div><dt>Téléphone</dt><dd>{{ profile.telephone || 'Non renseigné' }}</dd></div>
+                    <div><dt>Localisation</dt><dd>{{ profile.localisation || 'Non renseignée' }}</dd></div>
+                  </dl>
+                </section>
+              </sr-card>
+
+              <sr-card class="dashboard-card">
+                <section aria-labelledby="skills-heading">
+                  <h2 class="card-title" id="skills-heading">Compétences validées</h2>
+                  @if ((profile.competencesValidees ?? []).length > 0) {
+                    <div class="skill-list">
+                      @for (skill of profile.competencesValidees ?? []; track $index) {
+                        <sr-chip variant="match">{{ skill.nom }}{{ skill.categorie ? ' · ' + skill.categorie : '' }}</sr-chip>
+                      }
+                    </div>
+                  } @else {
+                    <sr-empty-state
+                      icon="Compétences"
+                      message="Aucune compétence validée pour le moment."
+                      actionLabel="Choisir mes compétences"
+                      (action)="goToCv()"
+                    ></sr-empty-state>
                   }
-                </p>
-                @if (experience.description) { <p>{{ experience.description }}</p> }
-              </article>
-            } @empty {
-              <p class="empty">Aucune expérience enregistrée.</p>
-            }
-          </div>
-        </section>
+                </section>
+              </sr-card>
 
-        <section class="profile-card" aria-labelledby="education-heading">
-          <h2 id="education-heading">Formation et éducation</h2>
-          <div class="record-list">
-            @for (formation of profile.formations ?? []; track $index) {
-              <article class="record">
-                <h3>{{ formation.diplome || 'Formation non renseignée' }}</h3>
-                <p class="record-meta">
-                  {{ formation.etablissement || 'Établissement non renseigné' }}
-                  @if (formation.dateDebut || formation.dateFin) {
-                    · {{ formation.dateDebut }} – {{ formation.dateFin }}
-                  }
-                </p>
-              </article>
-            } @empty {
-              <p class="empty">Aucune formation enregistrée.</p>
-            }
+              <div class="timeline-grid">
+                <sr-card class="dashboard-card">
+                  <section aria-labelledby="experience-heading">
+                    <h2 class="card-title" id="experience-heading">Expériences professionnelles</h2>
+                    @if ((profile.experiences ?? []).length > 0) {
+                      <div class="timeline">
+                        @for (experience of profile.experiences ?? []; track $index) {
+                          <article class="timeline-item">
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <div>
+                              <h3>{{ experience.poste || 'Poste non renseigné' }}</h3>
+                              <p class="timeline-meta">
+                                {{ experience.entreprise || 'Entreprise non renseignée' }}
+                                @if (experience.dateDebut || experience.dateFin) {
+                                  <span>· {{ experience.dateDebut }} – {{ experience.dateFin }}</span>
+                                }
+                              </p>
+                              @if (experience.description) { <p class="timeline-description">{{ experience.description }}</p> }
+                            </div>
+                          </article>
+                        }
+                      </div>
+                    } @else {
+                      <sr-empty-state
+                        icon="Expériences"
+                        message="Ajoutez vos expériences pour présenter votre parcours."
+                        actionLabel="Ajouter une expérience"
+                        (action)="goToCv()"
+                      ></sr-empty-state>
+                    }
+                  </section>
+                </sr-card>
+
+                <sr-card class="dashboard-card">
+                  <section aria-labelledby="education-heading">
+                    <h2 class="card-title" id="education-heading">Formation et éducation</h2>
+                    @if ((profile.formations ?? []).length > 0) {
+                      <div class="timeline">
+                        @for (formation of profile.formations ?? []; track $index) {
+                          <article class="timeline-item">
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <div>
+                              <h3>{{ formation.diplome || 'Formation non renseignée' }}</h3>
+                              <p class="timeline-meta">
+                                {{ formation.etablissement || 'Établissement non renseigné' }}
+                                @if (formation.dateDebut || formation.dateFin) {
+                                  <span>· {{ formation.dateDebut }} – {{ formation.dateFin }}</span>
+                                }
+                              </p>
+                            </div>
+                          </article>
+                        }
+                      </div>
+                    } @else {
+                      <sr-empty-state
+                        icon="Formations"
+                        message="Ajoutez vos formations pour compléter votre parcours."
+                        actionLabel="Ajouter une formation"
+                        (action)="goToCv()"
+                      ></sr-empty-state>
+                    }
+                  </section>
+                </sr-card>
+              </div>
+            </div>
+
+            <aside class="right-column">
+              <sr-card variant="solid" class="dashboard-card checklist-card">
+                <section aria-labelledby="steps-heading">
+                  <h2 class="card-title" id="steps-heading">Prochaines étapes</h2>
+                  <ul class="checklist">
+                    <li>
+                      <span class="check-icon" [class.check-icon--done]="candidateCv()" aria-hidden="true">
+                        @if (candidateCv()) { ✓ } @else { · }
+                      </span>
+                      <span class="checklist-label">CV déposé</span>
+                      <sr-badge [variant]="candidateCv() ? 'accepted' : 'pending'">
+                        {{ candidateCv() ? 'Terminé' : 'À compléter' }}
+                      </sr-badge>
+                    </li>
+                    <li>
+                      <span class="check-icon" [class.check-icon--done]="hasValidatedSkills" aria-hidden="true">
+                        @if (hasValidatedSkills) { ✓ } @else { · }
+                      </span>
+                      <span class="checklist-label">Compétences validées</span>
+                      <sr-badge [variant]="hasValidatedSkills ? 'accepted' : 'pending'">
+                        {{ hasValidatedSkills ? 'Terminé' : 'À compléter' }}
+                      </sr-badge>
+                    </li>
+                    <li>
+                      <span class="check-icon" [class.check-icon--done]="profileIsComplete" aria-hidden="true">
+                        @if (profileIsComplete) { ✓ } @else { · }
+                      </span>
+                      <span class="checklist-label">Profil complet</span>
+                      <sr-badge [variant]="profileIsComplete ? 'accepted' : 'pending'">
+                        {{ profileIsComplete ? 'Terminé' : 'À compléter' }}
+                      </sr-badge>
+                    </li>
+                  </ul>
+                  <a class="cv-check-link" routerLink="/mon-cv">Vérifier mon CV</a>
+
+                  <h3 class="quick-actions-title">Accès rapides</h3>
+                  <nav class="quick-actions" aria-label="Accès rapides">
+                    <a routerLink="/recommandations">
+                      <span class="action-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path>
+                          <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path>
+                        </svg>
+                      </span>
+                      <span>Mes recommandations</span>
+                      <svg class="action-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                    </a>
+                    <a routerLink="/preparation-entretien">
+                      <span class="action-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"></path>
+                          <path d="M10 9a2 2 0 1 1 3.3 1.5c-.8.6-1.3.9-1.3 2"></path><path d="M12 15.5h.01"></path>
+                        </svg>
+                      </span>
+                      <span>Préparer un entretien</span>
+                      <svg class="action-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                    </a>
+                    <a routerLink="/mes-candidatures">
+                      <span class="action-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path>
+                          <path d="M14 3v5h5M9 13h6M9 17h6"></path>
+                        </svg>
+                      </span>
+                      <span>Mes candidatures</span>
+                      <svg class="action-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                    </a>
+                  </nav>
+                </section>
+              </sr-card>
+            </aside>
           </div>
-        </section>
-      }
+        }
+      </section>
     }
     @case ('RECRUTEUR') {
-      <p>Gérez votre entreprise et vos offres d’emploi.</p>
-      <nav class="recruiter-actions" aria-label="Espace recruteur">
-        <a class="edit-link" routerLink="/recruteur/entreprise">Profil de l’entreprise</a>
-        <a class="edit-link" routerLink="/recruteur/offres">Mes offres</a>
-        <a class="edit-link" routerLink="/recruteur/candidatures">Candidatures reçues</a>
-        <a class="edit-link" routerLink="/recruteur/offres/new">Publier une offre</a>
-      </nav>
+      <section class="role-dashboard recruiter-dashboard" aria-label="Tableau de bord recruteur">
       @if (recruiterStatsLoading()) {
-        <p class="status" role="status">Chargement des statistiques des candidatures…</p>
+        <div class="role-stat-grid role-stat-grid--loading" role="status" aria-label="Chargement des statistiques">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <sr-card><sr-skeleton [lines]="2" height="4rem"></sr-skeleton></sr-card>
+          }
+        </div>
       } @else if (recruiterStatsError()) {
         <p class="err status" role="alert">{{ recruiterStatsError() }}</p>
       } @else if (recruiterStats(); as stats) {
-        <section class="application-overview" aria-label="Vue d’ensemble des candidatures">
-          <div class="application-count"><strong>{{ stats.total }}</strong><span>Total</span></div>
-          <div class="application-count"><strong>{{ stats.pending }}</strong><span>En attente</span></div>
-          <div class="application-count"><strong>{{ stats.accepted }}</strong><span>Acceptées</span></div>
-          <div class="application-count"><strong>{{ stats.rejected }}</strong><span>Refusées</span></div>
+        <section class="role-stat-grid" aria-label="Vue d’ensemble des candidatures">
+          <sr-card class="role-stat-card stat-card--featured">
+            <span class="role-stat-label">Candidatures</span>
+            <strong>{{ stats.total }}</strong>
+            <span class="role-stat-note">Toutes vos offres</span>
+          </sr-card>
+          <sr-card class="role-stat-card">
+            <span class="role-stat-label">En attente</span>
+            <strong>{{ stats.pending }}</strong>
+            <span class="role-stat-note">À examiner</span>
+          </sr-card>
+          <sr-card class="role-stat-card">
+            <span class="role-stat-label">Acceptées</span>
+            <strong>{{ stats.accepted }}</strong>
+            <span class="role-stat-note">Candidatures retenues</span>
+          </sr-card>
+          <sr-card class="role-stat-card">
+            <span class="role-stat-label">Refusées</span>
+            <strong>{{ stats.rejected }}</strong>
+            <span class="role-stat-note">Candidatures refusées</span>
+          </sr-card>
         </section>
-        <section class="profile-card">
-          <h2>Candidatures par offre</h2>
-          @for (offer of stats.offers; track offer.offreId) {
-            <p class="offer-application-summary">
-              <strong>{{ offer.titre }}</strong>
-              <span>{{ offer.total }} total · {{ offer.pending }} en attente · {{ offer.accepted }} acceptées · {{ offer.rejected }} refusées</span>
-            </p>
-          } @empty {
-            <p class="empty">Aucune offre ni candidature enregistrée.</p>
-          }
-        </section>
+        <div class="dashboard-main-grid role-main-grid">
+          <div class="main-column">
+            <sr-card variant="solid" class="dashboard-card">
+              <section aria-labelledby="recruiter-applications-heading">
+                <h2 class="card-title" id="recruiter-applications-heading">Candidatures par offre</h2>
+                @for (offer of stats.offers; track offer.offreId) {
+                  <article class="offer-application-summary">
+                    <div class="offer-summary-heading">
+                      <strong>{{ offer.titre }}</strong>
+                      <span>{{ offer.total }} au total</span>
+                    </div>
+                    <div class="offer-summary-statuses">
+                      <sr-badge variant="pending">{{ offer.pending }} en attente</sr-badge>
+                      <sr-badge variant="accepted">{{ offer.accepted }} acceptées</sr-badge>
+                      <sr-badge variant="rejected">{{ offer.rejected }} refusées</sr-badge>
+                    </div>
+                  </article>
+                } @empty {
+                  <p class="empty">Aucune offre ni candidature enregistrée.</p>
+                  <a class="empty-action sr-btn sr-btn--outline" routerLink="/recruteur/offres/new">Publier votre première offre</a>
+                }
+              </section>
+            </sr-card>
+          </div>
+          <aside>
+            <sr-card variant="solid" class="dashboard-card">
+              <section aria-labelledby="recruiter-actions-heading">
+                <h2 class="card-title" id="recruiter-actions-heading">Accès rapides</h2>
+                <nav class="quick-actions" aria-label="Accès rapides recruteur">
+                  <a routerLink="/recruteur/offres">
+                    <span class="action-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"></path></svg>
+                    </span>
+                    <span>Mes offres d’emploi</span>
+                    <svg class="action-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                  </a>
+                  <a routerLink="/recruteur/candidatures">
+                    <span class="action-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM8 9h8m-8 4h8m-8 4h5"></path></svg>
+                    </span>
+                    <span>Candidatures reçues</span>
+                    <svg class="action-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                  </a>
+                  <a routerLink="/recruteur/entreprise">
+                    <span class="action-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1m4 0h1m-6 4h1m4 0h1m-5 8v-4h2v4"></path></svg>
+                    </span>
+                    <span>Profil de l’entreprise</span>
+                    <svg class="action-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                  </a>
+                </nav>
+              </section>
+            </sr-card>
+          </aside>
+        </div>
       }
+      </section>
     }
-        @case ('ADMIN') {
-      <p>Votre espace administrateur. Voici les comptes de la plateforme.</p>
-      <nav class="recruiter-actions" aria-label="Espace administrateur">
-        <a class="edit-link" routerLink="/admin/demandes">Demandes de comptes recruteur</a>
-      </nav>
-    }
-  }
-
-  @if (users(); as list) {
-    <h2>Utilisateurs</h2>
-    <table>
-      <thead>
-        <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th></tr>
-      </thead>
-      <tbody>
-        @for (u of list; track u.id) {
-          <tr>
-            <td>{{ u.nom }}</td>
-            <td>{{ u.email }}</td>
-            <td>{{ u.role }}</td>
-            <td>{{ u.dateCreation | date: 'dd/MM/yyyy' }}</td>
-          </tr>
+    @case ('ADMIN') {
+      <section class="role-dashboard admin-dashboard" aria-label="Tableau de bord administrateur">
+        @if (adminLoading()) {
+          <div class="role-stat-grid role-stat-grid--loading" role="status" aria-label="Chargement des utilisateurs">
+            @for (item of [1, 2, 3, 4]; track item) {
+              <sr-card><sr-skeleton [lines]="2" height="4rem"></sr-skeleton></sr-card>
+            }
+          </div>
+          <sr-card variant="solid"><sr-skeleton [lines]="5" height="12rem"></sr-skeleton></sr-card>
+        } @else if (adminError()) {
+          <p class="err status" role="alert">{{ adminError() }}</p>
+        } @else if (users(); as list) {
+          <section class="role-stat-grid" aria-label="Statistiques des comptes">
+            <sr-card class="role-stat-card stat-card--featured">
+              <span class="role-stat-label">Comptes</span>
+              <strong>{{ list.length }}</strong>
+              <span class="role-stat-note">Utilisateurs enregistrés</span>
+            </sr-card>
+            <sr-card class="role-stat-card">
+              <span class="role-stat-label">Candidats</span>
+              <strong>{{ countUsers('CANDIDAT') }}</strong>
+              <span class="role-stat-note">Comptes candidats</span>
+            </sr-card>
+            <sr-card class="role-stat-card">
+              <span class="role-stat-label">Recruteurs</span>
+              <strong>{{ countUsers('RECRUTEUR') }}</strong>
+              <span class="role-stat-note">Comptes recruteurs</span>
+            </sr-card>
+            <sr-card class="role-stat-card">
+              <span class="role-stat-label">Administrateurs</span>
+              <strong>{{ countUsers('ADMIN') }}</strong>
+              <span class="role-stat-note">Comptes administrateurs</span>
+            </sr-card>
+          </section>
+          <sr-card variant="solid" class="dashboard-card admin-user-card">
+            <section aria-labelledby="admin-users-heading">
+              <div class="admin-table-heading">
+                <h2 class="card-title" id="admin-users-heading">Utilisateurs</h2>
+                <span class="admin-user-count">{{ list.length }} compte{{ list.length > 1 ? 's' : '' }}</span>
+              </div>
+              <div class="admin-table-scroll">
+                <table class="admin-users-table">
+                  <caption class="sr-only">Liste des utilisateurs et de leur rôle</caption>
+                  <thead>
+                    <tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Créé le</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (u of list; track u.id) {
+                      <tr>
+                        <td>{{ u.nom }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="admin-role-badge" [class]="'admin-role-badge admin-role-badge--' + u.role.toLowerCase()">{{ u.role }}</span></td>
+                        <td>{{ u.dateCreation | date: 'dd/MM/yyyy' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </sr-card>
         }
-      </tbody>
-    </table>
-  }
-
-  @if (adminError()) {
-    <p class="err">{{ adminError() }}</p>
+      </section>
+    }
   }
 </main>
