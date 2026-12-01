@@ -17,6 +17,8 @@ import tn.smartrecruit.ui.screens.candidate.JobDetailViewModel
 import tn.smartrecruit.ui.screens.cv.CvViewModel
 import tn.smartrecruit.ui.screens.profile.ProfileViewModel
 import tn.smartrecruit.ui.screens.recruiter.CompanyViewModel
+import tn.smartrecruit.ui.screens.recruiter.RecruiterApplicationsViewModel
+import tn.smartrecruit.ui.screens.recruiter.RecruiterApplicationDetailViewModel
 import tn.smartrecruit.ui.screens.recruiter.OfferFormViewModel
 import tn.smartrecruit.ui.screens.recruiter.OfferListViewModel
 import tn.smartrecruit.ui.screens.candidate.RecommendationsViewModel
@@ -30,6 +32,10 @@ class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.
         modelClass.isAssignableFrom(ProfileViewModel::class.java) -> ProfileViewModel(container.profileRepository)
         modelClass.isAssignableFrom(CvViewModel::class.java) -> CvViewModel(container.cvRepository)
         modelClass.isAssignableFrom(CompanyViewModel::class.java) -> CompanyViewModel(container.offerRepository)
+        modelClass.isAssignableFrom(RecruiterApplicationsViewModel::class.java) ->
+            RecruiterApplicationsViewModel(container.applicationRepository)
+        modelClass.isAssignableFrom(RecruiterApplicationDetailViewModel::class.java) ->
+            RecruiterApplicationDetailViewModel(container.applicationRepository, container.cvRepository)
         modelClass.isAssignableFrom(OfferListViewModel::class.java) -> OfferListViewModel(container.offerRepository)
         modelClass.isAssignableFrom(OfferFormViewModel::class.java) -> OfferFormViewModel(container.offerRepository)
         modelClass.isAssignableFrom(CandidateJobsViewModel::class.java) -> CandidateJobsViewModel(container.offerRepository)

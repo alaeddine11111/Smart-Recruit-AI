@@ -3,12 +3,14 @@ package tn.smartrecruit.data.remote
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.PUT
 import tn.smartrecruit.data.remote.dto.AuthResponse
 import tn.smartrecruit.data.remote.dto.ChangePasswordRequest
 import tn.smartrecruit.data.remote.dto.KeycloakLoginRequest
 import tn.smartrecruit.data.remote.dto.LoginRequest
 import tn.smartrecruit.data.remote.dto.ProfileDto
+import tn.smartrecruit.data.remote.dto.RecruiterCandidateDto
 import tn.smartrecruit.data.remote.dto.RegisterCandidateRequest
 import tn.smartrecruit.data.remote.dto.RegisterRecruiterRequest
 import tn.smartrecruit.data.remote.dto.UpdateProfileRequest
@@ -31,6 +33,9 @@ interface AuthApi {
 
     @GET("api/auth/me")
     suspend fun me(): UserDto
+
+    @GET("api/recruteur/candidatures/{applicationId}/candidate")
+    suspend fun getRecruiterCandidate(@Path("applicationId") applicationId: String): RecruiterCandidateDto
 
     // ---- profile ----
     @GET("api/auth/profil")

@@ -34,7 +34,7 @@ class AppContainer(context: Context) {
 
     val offerRepository by lazy { OfferRepository(apiClient.offerApi) }
 
-    val applicationRepository by lazy { ApplicationRepository(apiClient.offerApi) }
+    val applicationRepository by lazy { ApplicationRepository(apiClient.offerApi, apiClient.authApi) }
 
     val interviewPreparationRepository by lazy { InterviewPreparationRepository(apiClient.cvApi) }
 

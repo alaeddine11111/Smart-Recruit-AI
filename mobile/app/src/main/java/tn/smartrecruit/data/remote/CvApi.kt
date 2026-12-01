@@ -33,6 +33,12 @@ interface CvApi {
     @GET("api/profil")
     suspend fun profile(): CandidateProfileDto
 
+    @GET("api/recruteur/candidatures/{applicationId}/profil")
+    suspend fun recruiterCandidateProfile(@Path("applicationId") applicationId: String): CandidateProfileDto
+
+    @GET("api/recruteur/candidatures/{applicationId}/cv")
+    suspend fun recruiterCandidateCv(@Path("applicationId") applicationId: String): CvInfoDto
+
     @PUT("api/profil")
     suspend fun saveProfile(@Body profile: CandidateProfileDto): CandidateProfileDto
 

@@ -57,6 +57,22 @@ class CvRepository(
         Result.failure(Exception(e.toUserMessage()))
     }
 
+    suspend fun candidateProfileForApplication(applicationId: String): Result<CandidateProfileDto?> = try {
+        Result.success(api.recruiterCandidateProfile(applicationId))
+    } catch (e: HttpException) {
+        if (e.code() == 404) Result.success(null) else Result.failure(Exception(e.toUserMessage()))
+    } catch (e: Exception) {
+        Result.failure(Exception(e.toUserMessage()))
+    }
+
+    suspend fun candidateCvForApplication(applicationId: String): Result<CvInfoDto?> = try {
+        Result.success(api.recruiterCandidateCv(applicationId))
+    } catch (e: HttpException) {
+        if (e.code() == 404) Result.success(null) else Result.failure(Exception(e.toUserMessage()))
+    } catch (e: Exception) {
+        Result.failure(Exception(e.toUserMessage()))
+    }
+
     suspend fun saveProfile(profile: CandidateProfileDto): Result<CandidateProfileDto> = try {
         Result.success(api.saveProfile(profile))
     } catch (e: Exception) {

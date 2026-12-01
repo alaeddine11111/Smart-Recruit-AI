@@ -15,6 +15,9 @@ import tn.smartrecruit.data.remote.dto.EntrepriseDto
 import tn.smartrecruit.data.remote.dto.ExternalOffreDto
 import tn.smartrecruit.data.remote.dto.OffreDto
 import tn.smartrecruit.data.remote.dto.OffreRequestDto
+import tn.smartrecruit.data.remote.dto.ApplicationStatusUpdateRequestDto
+import tn.smartrecruit.data.remote.dto.RecruiterApplicationStatsDto
+import tn.smartrecruit.data.remote.dto.RecruiterCandidatureDto
 import tn.smartrecruit.data.remote.dto.PageDto
 import tn.smartrecruit.data.remote.dto.TrackExternalApplicationRequestDto
 
@@ -54,6 +57,25 @@ interface OfferApi {
 
     @DELETE("api/recruteur/offres/{id}")
     suspend fun deleteOffer(@Path("id") id: String): Response<Unit>
+
+    // --- recruiter applications ---
+    @GET("api/recruteur/candidatures/stats")
+    suspend fun getRecruiterApplicationStats(): RecruiterApplicationStatsDto
+
+    @GET("api/recruteur/candidatures")
+    suspend fun getRecruiterApplications(
+        @Query("offreId") offreId: String? = null,
+        @Query("statut") statut: String? = null
+    ): List<RecruiterCandidatureDto>
+
+    @GET("api/recruteur/candidatures/{id}")
+    suspend fun getRecruiterApplication(@Path("id") id: String): RecruiterCandidatureDto
+
+    @PATCH("api/recruteur/candidatures/{id}/statut")
+    suspend fun updateRecruiterApplicationStatus(
+        @Path("id") id: String,
+        @Body request: ApplicationStatusUpdateRequestDto
+    ): RecruiterCandidatureDto
 
     // --- public / candidate site offers ---
     @GET("api/offres")

@@ -52,11 +52,11 @@ Done (owner: Hassan, auth / roles / profile):
 - Session in DataStore (token, role, name); the splash routes by role; logout.
 - Profile screen for both roles: view, edit, change password.
 - Candidate shell: `CandidateMainScreen` (top menu, bottom bar, inner NavHost). The Profile tab is real.
-- Recruiter space: currently shows the profile screen only.
+- Recruiter space: offer management, company profile, received applications list with offer/status filters,
+  candidate search, and application details with candidate profile/CV information and status actions.
 
 Placeholders (to be implemented by the teammates in charge of those features): candidate Home, Jobs, Applications,
-Interview tabs; recruiter offers and applications screens. Each placeholder is a `composable(...)` in
-`CandidateMainScreen.kt` (inner NavHost): replace it with your own screen.
+and Interview tabs.
 
 Done: **Keycloak** login for the mobile app only (the teacher asked for it): the app logs in on Keycloak, then exchanges the Keycloak
 token on `auth-service` (`POST /api/auth/keycloak`) for the normal SmartRecruit JWT. The web app and the other services are not

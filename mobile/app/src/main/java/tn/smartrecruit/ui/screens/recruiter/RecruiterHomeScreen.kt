@@ -1,8 +1,5 @@
 package tn.smartrecruit.ui.screens.recruiter
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
@@ -43,8 +40,6 @@ import androidx.navigation.navArgument
 import tn.smartrecruit.di.appViewModelFactory
 import tn.smartrecruit.ui.screens.auth.SessionViewModel
 import tn.smartrecruit.ui.screens.profile.ProfileScreen
-import tn.smartrecruit.ui.theme.TextMuted
-import tn.smartrecruit.ui.theme.TextPrimary
 
 /** Tabs in the recruiter bottom bar. */
 enum class RecruiterTab(val route: String, val label: String, val icon: ImageVector) {
@@ -114,7 +109,8 @@ fun RecruiterHomeScreen(
                     val isSelected = currentRoute == tab.route ||
                             (tab == RecruiterTab.OFFERS && currentRoute?.startsWith("offer_form") == true)
                     NavigationBarItem(
-                        selected = isSelected,
+                        selected = isSelected ||
+                                (tab == RecruiterTab.APPLICATIONS && currentRoute?.startsWith("application_detail/") == true),
                         onClick = { goTo(tab) },
                         icon = { Icon(tab.icon, contentDescription = tab.label) },
                         label = { Text(tab.label) }
@@ -156,27 +152,26 @@ fun RecruiterHomeScreen(
                 CompanyScreen()
             }
             composable(RecruiterTab.APPLICATIONS.route) {
-                Placeholder(
-                    title = "Candidatures reçues",
-                    subtitle = "Consultez les candidatures soumises à vos offres d'emploi (étape suivante)."
+                RecruiterApplicationsScreen(
+                    onDetails = { applicationId -> inner.navigate("application_detail/$applicationId") },
+                    isActive = currentRoute == RecruiterTab.APPLICATIONS.route
                 )
+            }
+            composable(
+                route = "application_detail/{applicationId}",
+                arguments = listOf(navArgument("applicationId") { type = NavType.StringType })
+            ) { entry ->
+                val applicationId = entry.arguments?.getString("applicationId")
+                if (applicationId != null) {
+                    RecruiterApplicationDetailScreen(
+                        applicationId = applicationId,
+                        onBack = { inner.popBackStack() }
+                    )
+                }
             }
             composable(RecruiterTab.PROFILE.route) {
                 ProfileScreen(onLoggedOut = onLoggedOut)
             }
         }
-    }
-}
-
-@Composable
-private fun Placeholder(title: String, subtitle: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(title, style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
-        Text(subtitle, color = TextMuted)
     }
 }
